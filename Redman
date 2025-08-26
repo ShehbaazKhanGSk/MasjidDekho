@@ -1,0 +1,40 @@
+# 🕌 Masjid Dekho
+
+**Masjid Dekho** is a web-based platform that helps users find masjids (mosques) in their area, check namaz timings, and view details about each masjid.  
+The project also provides an **Imam Dashboard** for masjid administrators to manage prayer timings and masjid details.  
+
+---
+
+## 🚀 Features
+
+- 🔎 **Search Functionality**  
+  Users can search masjids by **Name, Area, or City**.
+
+- 🕌 **Masjid Details**  
+  View details of each masjid, including location, prayer times, and imam information.
+
+- ⏰ **Namaz Timings**  
+  Masjid administrators can **insert, update, and manage prayer times**.
+
+- 👳 **Imam Dashboard**  
+  Secure dashboard for imams to manage their masjid’s data.
+
+- 📄 **About Us Page**  
+  Includes "Our Team" and **Shehbaaz Khan's full profile**.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** ASP.NET Web Forms + Bootstrap + CSS  
+- **Backend:** C# with ASP.NET  
+- **Database:** SQL Server (can also be configured with MySQL)  
+- **Hosting:** Hostinger (or any IIS-supported hosting)
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/your-username/masjid-dekho.git
