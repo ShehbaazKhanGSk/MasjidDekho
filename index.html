@@ -1,0 +1,364 @@
+<?php
+$servername = "localhost";
+$username = "root";
+$password = "";
+$dbname = "Main";
+
+
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// Function to load dropdown options from database
+function loadDropdownOptions($conn, $columnName, $defaultText) {
+    $query = "SELECT DISTINCT $columnName FROM Masjid ORDER BY $columnName";
+    $result = $conn->query($query);
+    
+    $options = '<option value="">' . htmlspecialchars($defaultText) . '</option>';
+    while ($row = $result->fetch_assoc()) {
+        $options .= '<option value="' . htmlspecialchars($row[$columnName]) . '">' . htmlspecialchars($row[$columnName]) . '</option>';
+    }
+    return $options;
+}
+
+// Handle form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnSearch'])) {
+    $state = isset($_POST['ddlState']) ? $_POST['ddlState'] : '';
+    $city = isset($_POST['ddlCity']) ? $_POST['ddlCity'] : '';
+    $area = isset($_POST['ddlArea']) ? $_POST['ddlArea'] : '';
+    $keyword = isset($_POST['txtSearch']) ? trim($_POST['txtSearch']) : '';
+
+    // Build query string
+    $queryParams = [];
+    
+    if (!empty($state)) {
+        $queryParams[] = 'state=' . urlencode($state);
+    }
+    
+    if (!empty($city)) {
+        $queryParams[] = 'city=' . urlencode($city);
+    }
+    
+    if (!empty($area)) {
+        $queryParams[] = 'area=' . urlencode($area);
+    }
+    
+    if (!empty($keyword)) {
+        $queryParams[] = 'search=' . urlencode($keyword);
+    }
+
+    // Redirect to ViewMasjid.php with query string
+    $redirectUrl = 'ViewMasjid.php';
+    if (!empty($queryParams)) {
+        $redirectUrl .= '?' . implode('&', $queryParams);
+    }
+    
+    header("Location: $redirectUrl");
+    exit();
+}
+
+// Handle AJAX requests for dynamic dropdowns
+if (isset($_GET['ajax'])) {
+    $response = '';
+    
+    if ($_GET['ajax'] == 'cities' && isset($_GET['state'])) {
+        $state = $_GET['state'];
+        $stmt = $conn->prepare("SELECT DISTINCT City FROM Masjid WHERE State = ? ORDER BY City");
+        $stmt->bind_param("s", $state);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        
+        $response = '<option value="">--Select City--</option>';
+        while ($row = $result->fetch_assoc()) {
+            $response .= '<option value="' . htmlspecialchars($row['City']) . '">' . htmlspecialchars($row['City']) . '</option>';
+        }
+    }
+    elseif ($_GET['ajax'] == 'areas' && isset($_GET['city'])) {
+        $city = $_GET['city'];
+        $stmt = $conn->prepare("SELECT DISTINCT Area FROM Masjid WHERE City = ? ORDER BY Area");
+        $stmt->bind_param("s", $city);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        
+        $response = '<option value="">--Select Area--</option>';
+        while ($row = $result->fetch_assoc()) {
+            $response .= '<option value="' . htmlspecialchars($row['Area']) . '">' . htmlspecialchars($row['Area']) . '</option>';
+        }
+    }
+    
+    echo $response;
+    $conn->close();
+    exit();
+}
+
+// Load initial dropdown data
+$statesOptions = loadDropdownOptions($conn, 'State', '--Select State--');
+$citiesOptions = loadDropdownOptions($conn, 'City', '--Select City--');
+$areasOptions = loadDropdownOptions($conn, 'Area', '--Select Area--');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Masjid Dekho - Find Prayer Spaces Near You</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" />
+    
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #166088;
+            --accent-color: #4fc3a1;
+            --light-accent: #dbf4a7;
+            --background-light: #f8f9ff;
+            --text-dark: #2b2d42;
+            --text-light: #6c757d;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Noto Nastaliq Urdu', sans-serif;
+            background: var(--background-light);
+            min-height: 100vh;
+            color: var(--text-dark);
+            background-image: linear-gradient(135deg, #f8f9ff 0%, #e8f4ff 100%);
+        }
+        
+        .linear-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, rgba(75, 111, 165, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(75, 111, 165, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            opacity: 0.6;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+            color: var(--accent-color);
+        }
+        
+        .nav-btn {
+            border-radius: 8px;
+            padding: 0.5rem 1.2rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            box-shadow: 0 4px 15px rgba(74, 111, 165, 0.3);
+        }
+        
+        .btn-accent {
+            background: linear-gradient(45deg, var(--accent-color), #3aa888);
+            color: white;
+            border: none;
+        }
+        
+        .search-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            margin-top: 7rem;
+            max-width: 850px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .search-title {
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+        
+        .form-control, .form-select {
+            height: 50px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 5rem;
+            padding: 2rem 0;
+            color: var(--text-light);
+        }
+        
+        @media (max-width: 768px) {
+            .search-container {
+                margin-top: 5rem;
+                padding: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="linear-grid"></div>
+    
+    <form id="searchForm" method="post" action="Home.php">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-mosque"></i> Masjid Dekho
+                </a>
+                <div class="d-flex ms-auto">
+                    <a href="UserLogin.php" class="btn btn-accent nav-btn">
+                        <i class="fas fa-home"></i> My Masjid
+                    </a>
+                    <a href="AdminLogin.php" class="btn btn-primary nav-btn">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </a>
+                     <a href="ImamLogin.php" class="btn btn-primary nav-btn">
+                        <i class="fas fa-user-shield"></i> Imam
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="search-container">
+                        <h2 class="search-title mb-4">
+                            <i class="fas fa-search-location" style="color: var(--accent-color);"></i> Find a Masjid Near You
+                        </h2>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="ddlState" class="form-label fw-semibold">State</label>
+                                <select id="ddlState" name="ddlState" class="form-select">
+                                    <?php echo $statesOptions; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="ddlCity" class="form-label fw-semibold">City</label>
+                                <select id="ddlCity" name="ddlCity" class="form-select">
+                                    <?php echo $citiesOptions; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="ddlArea" class="form-label fw-semibold">Area</label>
+                                <select id="ddlArea" name="ddlArea" class="form-select">
+                                    <?php echo $areasOptions; ?>
+                                </select>
+                            </div>
+                        </div>
+                              
+                        <div class="mt-3">
+                            <label for="txtSearch" class="form-label fw-semibold">Search by Masjid Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-mosque"></i></span>
+                                <input type="text" id="txtSearch" name="txtSearch" class="form-control" 
+                                    placeholder="Enter masjid name...">
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" name="btnSearch" class="btn btn-primary py-3 fw-bold">Search Masjid</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+       
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2025 <strong style="color: var(--secondary-color);">Masjid Dekho</strong>. Connecting communities through faith.</p>
+                <div class="mt-3">
+                    <a href="AboutUs.html" class="text-decoration-none me-3" style="color: var(--accent-color);">About</a>
+                    <a href="cantact.html" class="text-decoration-none me-3" style="color: var(--accent-color);">Contact</a>
+                    <a href="#" class="text-decoration-none" style="color: var(--accent-color);">Privacy</a>
+                </div>
+            </div>
+        </footer>
+    </form>
+    
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript for dynamic dropdowns -->
+    <script>
+        document.getElementById('ddlState').addEventListener('change', function() {
+            var state = this.value;
+            var cityDropdown = document.getElementById('ddlCity');
+            var areaDropdown = document.getElementById('ddlArea');
+            
+            if (state) {
+                fetch('Home.php?ajax=cities&state=' + encodeURIComponent(state))
+                    .then(response => response.text())
+                    .then(data => {
+                        cityDropdown.innerHTML = data;
+                        areaDropdown.innerHTML = '<option value="">--Select Area--</option>';
+                    });
+            } else {
+                cityDropdown.innerHTML = '<option value="">--Select City--</option>';
+                areaDropdown.innerHTML = '<option value="">--Select Area--</option>';
+            }
+        });
+        
+        document.getElementById('ddlCity').addEventListener('change', function() {
+            var city = this.value;
+            var areaDropdown = document.getElementById('ddlArea');
+            
+            if (city) {
+                fetch('Home.php?ajax=areas&city=' + encodeURIComponent(city))
+                    .then(response => response.text())
+                    .then(data => {
+                        areaDropdown.innerHTML = data;
+                    });
+            } else {
+                areaDropdown.innerHTML = '<option value="">--Select Area--</option>';
+            }
+        });
+    </script>
+</body>
+</html>
+<?php
+$conn->close();
+?>

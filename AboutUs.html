@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About Us | Masjid Dekho Team</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c786c;
+            --secondary-color: #ff9800;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --accent-color: #f8b400;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #333;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), #004d40);
+            color: white;
+            padding: 5rem 0;
+            position: relative;
+            overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1519817650390-64a93db51149?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 77, 64, 0.85);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .team-card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: none;
+            overflow: hidden;
+            height: 100%;
+            background: white;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .team-img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: -90px;
+        }
+        
+        .social-icon {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            color: white;
+            margin: 0 5px;
+        }
+        
+        .social-icon:hover {
+            transform: scale(1.1);
+            opacity: 0.9;
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-color);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .mission-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            height: 100%;
+            border-left: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+        
+        .mission-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 0 10px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+        
+        .bg-linkedin { background-color: #0077b5; }
+        .bg-github { background-color: #333; }
+        .bg-twitter { background-color: #1da1f2; }
+        .bg-instagram { background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d); }
+        .bg-dribbble { background-color: #ea4c89; }
+        .bg-behance { background-color: #1769ff; }
+        
+        .team-member-name {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .team-member-role {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary-color), #004d40);
+            color: white;
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-cta {
+            background-color: var(--accent-color);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            background-color: #ff9800;
+        }
+        
+        .value-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .team-img {
+                width: 150px;
+                height: 150px;
+                margin-top: -75px;
+            }
+            
+            .hero-section {
+                padding: 3rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Hero Section -->
+        <section class="hero-section text-center">
+            <div class="container position-relative hero-content">
+                <h1 class="display-4 fw-bold mb-4">About Masjid Dekho</h1>
+                <p class="lead mb-5 mx-auto" style="max-width: 700px;">
+                    Connecting communities through technology - Our team is dedicated to creating innovative solutions for mosque management and community engagement.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="#our-story" class="btn btn-light btn-lg px-4 py-2">Our Story</a>
+                    <a href="#our-team" class="btn btn-outline-light btn-lg px-4 py-2">Meet The Team</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Story Section -->
+        <section id="our-story" class="py-5 bg-light">
+            <div class="container">
+                <h2 class="text-center section-title">Our Story</h2>
+                <div class="row align-items-center">
+                    <div class="col-lg-6 mb-4 mb-lg-0">
+                        <img src="https://images.unsplash.com/photo-1519817650390-64a93db51149?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Our Team" class="img-fluid rounded-3 shadow">
+                    </div>
+                    <div class="col-lg-6">
+                        <h3 class="mb-4">From Idea to Impact</h3>
+                        <p class="mb-4">
+                            Masjid Dekho was born out of a shared vision to leverage technology for strengthening Muslim communities. 
+                            What began as a student project has grown into a comprehensive platform serving mosques and worshippers across the region.
+                        </p>
+                        <p class="mb-4">
+                            Our journey has been guided by Islamic principles of service, innovation, and community building. 
+                            We're committed to developing solutions that make mosque management easier and worship more accessible for everyone.
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <div class="me-4">
+                                <i class="fas fa-mosque text-primary fa-2x"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Our Vision</h5>
+                                <p class="mb-0">To be the leading platform connecting Muslims with their local mosques and Islamic services worldwide.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mission and Values -->
+        <section class="py-5">
+            <div class="container">
+                <h2 class="text-center section-title mb-5">Our Mission & Values</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="mission-card">
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-mosque fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4>Our Mission</h4>
+                                </div>
+                            </div>
+                            <p>
+                                To empower mosques and Muslim communities through innovative technology solutions that 
+                                facilitate prayer management, community engagement, and Islamic education.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mission-card">
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-star-and-crescent fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4>Our Vision</h4>
+                                </div>
+                            </div>
+                            <p>
+                                To create a global network of connected mosques that serves as a digital hub for 
+                                Islamic knowledge, community services, and spiritual growth.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mission-card">
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-hands-helping fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4>Our Values</h4>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Service to Community</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Islamic Ethics</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Technical Excellence</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Continuous Improvement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-5" style="background: linear-gradient(135deg, #2c786c, #004d40);">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 stat-item">
+                        <div class="stat-number" data-count="1000">0</div>
+                        <div class="stat-label">Mosques Registered</div>
+                    </div>
+                    <div class="col-md-3 col-6 stat-item">
+                        <div class="stat-number" data-count="100">0</div>
+                        <div class="stat-label">Cities Served</div>
+                    </div>
+                    <div class="col-md-3 col-6 stat-item">
+                        <div class="stat-number" data-count="1">0</div>
+                        <div class="stat-label">Years Experience</div>
+                    </div>
+                    <div class="col-md-3 col-6 stat-item">
+                        <div class="stat-number" data-count="5">0</div>
+                        <div class="stat-label">Team Members</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="our-team" class="py-5 bg-light">
+            <div class="container">
+                <h2 class="text-center section-title mb-5">Meet Our Team</h2>
+                <p class="text-center lead mb-5 mx-auto" style="max-width: 700px;">
+                    Our dedicated team combines technical expertise with a passion for serving the Muslim community.
+                </p>
+                
+                <div class="row justify-content-center">
+                    <!-- Shehbaaz Khan Profile -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="team-card text-center p-4">
+                            <img src="https://via.placeholder.com/180" alt="Shehbaaz Khan" class="team-img img-fluid mb-4 rounded-circle">
+                            <h3 class="team-member-name mb-2">Shehbaaz Khan</h3>
+                            <p class="team-member-role mb-4">Founder & Full Stack Developer</p>
+                            
+                            <div class="mb-4">
+                                <p>
+                                    A passionate tech enthusiast from Aurangabad with a Bachelor's in Computer Applications from MGM'U
+                                    and currently pursuing a Master's in Computer Applications from MIT College.
+                                </p>
+                                <p>
+                                    Expertise in Java, C++, C, SQL Server, ASP.NET, HTML, CSS, Bootstrap, and web application development.
+                                    Has worked on multiple innovative projects including ERP systems and mosque management platforms.
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <a href="http://www.linkedin.com/in/shehbaazkhangsk" class="social-icon bg-linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-github">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rayyan Khan Profile -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="team-card text-center p-4">
+                            <img src="https://via.placeholder.com/180" alt="Rayyan Khan" class="team-img img-fluid mb-4 rounded-circle">
+                            <h3 class="team-member-name mb-2">Rayyan Khan</h3>
+                            <p class="team-member-role mb-4">CoFounder , UI/UX Designer</p>
+                            
+                            <div class="mb-4">
+                                <p>
+                                    Creative designer with 3+ years of experience crafting intuitive interfaces for Islamic applications.
+                                    Specializes in user-centered design principles and creating spiritually uplifting digital experiences.
+                                </p>
+                                <p>
+                                    Expert in Adobe Creative Suite, Figma, and prototyping tools. Passionate about accessibility
+                                    and ensuring designs work for all users regardless of technical ability.
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <a href="#" class="social-icon bg-linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-dribbble">
+                                    <i class="fab fa-dribbble"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-behance">
+                                    <i class="fab fa-behance"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 3 -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="team-card text-center p-4">
+                            <img src="https://via.placeholder.com/180" alt="Ayesha Siddiqua" class="team-img img-fluid mb-4 rounded-circle">
+                            <h3 class="team-member-name mb-2">Mujahed Khan</h3>
+                            <p class="team-member-role mb-4">Team Member</p>
+                          
+                            
+                            <div>
+                                <a href="#" class="social-icon bg-linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-github">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 4 -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="team-card text-center p-4">
+                            <img src="https://via.placeholder.com/180" alt="Mohammed Farhan" class="team-img img-fluid mb-4 rounded-circle">
+                            <h3 class="team-member-name mb-2">Syed Faizan</h3>
+                            <p class="team-member-role mb-4">Team Member</p>
+                            
+                           
+                            
+                            <div>
+                                <a href="#" class="social-icon bg-linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-github">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Team Member 5 -->
+                    <div class="col-lg-6 mb-4 mx-auto">
+                        <div class="team-card text-center p-4">
+                            <img src="https://via.placeholder.com/180" alt="Fatima Khan" class="team-img img-fluid mb-4 rounded-circle">
+                            <h3 class="team-member-name mb-2">Sayyed Mudassir</h3>
+                            <p class="team-member-role mb-4">Team Member</p>
+                            
+                           
+                            
+                            <div>
+                                <a href="#" class="social-icon bg-linkedin">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="social-icon bg-instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="container text-center">
+                <h2 class="mb-4 text-white">Ready to Connect Your Mosque?</h2>
+                <p class="lead mb-5 mx-auto text-white" style="max-width: 600px;">
+                    Join our growing network of mosques and take your community engagement to the next level.
+                </p>
+                <a href="Contact.aspx" class="btn btn-cta btn-lg">Contact Our Team</a>
+            </div>
+        </section>
+    </form>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Animate stats counting
+        document.addEventListener('DOMContentLoaded', function() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                const duration = 2000; // Animation duration in ms
+                const step = target / (duration / 16); // 60fps
+                let current = 0;
+                
+                const animate = () => {
+                    current += step;
+                    if (current < target) {
+                        stat.textContent = Math.floor(current);
+                        requestAnimationFrame(animate);
+                    } else {
+                        stat.textContent = target;
+                    }
+                };
+                
+                // Start animation when element is in viewport
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) {
+                        animate();
+                        observer.unobserve(stat);
+                    }
+                });
+                
+                observer.observe(stat);
+            });
+        });
+    </script>
+</body>
+</html>
